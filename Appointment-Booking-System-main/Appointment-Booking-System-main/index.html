@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwiftBook | Premium Appointments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        .input-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .input-glass:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+
+    <div class="mx-auto max-w-6xl">
+        <header class="mb-16 flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">Swift<span class="text-blue-500">Book</span></h1>
+                <p class="text-sm text-slate-400">Automated Appointment System</p>
+            </div>
+            <div class="hidden md:block">
+                <span class="rounded-full border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold">
+                    System Status: <span class="text-emerald-400">● Online</span>
+                </span>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            
+            <div class="lg:col-span-5">
+                <div class="glass-card rounded-[2rem] p-8">
+                    <h2 class="mb-2 text-2xl font-bold">Schedule Service</h2>
+                    <p class="mb-8 text-sm text-slate-400">Select your preferred slot for vehicle inspection.</p>
+                    
+                    <form id="bookingForm" class="space-y-5">
+                        <div>
+                            <label class="ml-1 text-xs font-bold uppercase text-slate-500">Client Name</label>
+                            <input type="text" id="fullName" placeholder="John Doe" class="input-glass mt-1 w-full rounded-2xl p-4" required>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="ml-1 text-xs font-bold uppercase text-slate-500">Service</label>
+                                <select id="serviceType" class="input-glass mt-1 w-full appearance-none rounded-2xl p-4">
+                                    <option>Car Inspection</option>
+                                    <option>Bike Service</option>
+                                    <option>Test Drive</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="ml-1 text-xs font-bold uppercase text-slate-500">Time</label>
+                                <select id="timeSlot" class="input-glass mt-1 w-full rounded-2xl p-4">
+                                    <option>09:00 AM</option>
+                                    <option>11:30 AM</option>
+                                    <option>03:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="ml-1 text-xs font-bold uppercase text-slate-500">Date</label>
+                            <input type="date" id="appointmentDate" class="input-glass mt-1 w-full rounded-2xl p-4" required>
+                        </div>
+
+                        <button type="submit" class="btn-primary mt-4 w-full rounded-2xl py-4 font-bold text-white transition-transform active:scale-95">
+                            Confirm Appointment
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="mb-6 flex items-end justify-between">
+                    <h3 class="text-xl font-bold">Upcoming Schedule</h3>
+                    <button onclick="loadBookings()" class="text-sm text-blue-400 hover:underline">Refresh List</button>
+                </div>
+                
+                <div id="bookingList" class="space-y-4">
+                    <div class="glass-card animate-pulse rounded-3xl p-6 opacity-50"></div>
+                    <div class="glass-card animate-pulse rounded-3xl p-6 opacity-30"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const form = document.getElementById('bookingForm');
+        const list = document.getElementById('bookingList');
+
+        async function loadBookings() {
+            try {
+                const res = await fetch('/api/bookings');
+                const data = await res.json();
+                
+                if (data.length === 0) {
+                    list.innerHTML = `<div class="py-20 text-center text-slate-500">No appointments scheduled yet.</div>`;
+                    return;
+                }
+
+                list.innerHTML = data.map(b => `
+                    <div class="glass-card group flex items-center justify-between rounded-3xl p-6 transition-all duration-300 hover:border-blue-500/50">
+                        <div class="flex items-center gap-5">
+                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold">${b.serviceType}</h4>
+                                <p class="text-sm text-slate-400">${b.fullName}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-blue-400">${b.timeSlot}</p>
+                            <p class="text-xs text-slate-500">${b.appointmentDate}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                list.innerHTML = `<div class="glass-card rounded-2xl p-4 text-sm text-red-400">Error connecting to server. Check your Node backend.</div>`;
+            }
+        }
+
+        form.onsubmit = async (e) => {
+    e.preventDefault();
+    
+    const payload = {
+        fullName: document.getElementById('fullName').value,
+        email: "user@example.com",
+        serviceType: document.getElementById('serviceType').value,
+        appointmentDate: document.getElementById('appointmentDate').value,
+        timeSlot: document.getElementById('timeSlot').value
+    };
+
+    const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+        alert("Success: " + result.message);
+        form.reset();
+        loadBookings();
+    } else {
+        // This will trigger if the slot is already taken
+        alert("Booking Failed: " + result.message);
+    }
+};
+
+        window.onload = loadBookings;
+    </script>
+</body>
+</html>
